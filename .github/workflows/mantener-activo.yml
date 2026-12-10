@@ -1,0 +1,19 @@
+# Supabase pausa los proyectos gratuitos después de 7 días sin actividad.
+# Esta tarea hace una consulta ligera cada 2 días para que la base de datos siga activa.
+name: Mantener activa la base de datos
+on:
+  schedule:
+    - cron: '17 15 */2 * *'
+  workflow_dispatch:
+jobs:
+  consulta:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta ligera a Supabase
+        run: |
+          code=$(curl -s -o respuesta.txt -w '%{http_code}' \
+            "https://qoctovzzguzrdwcwuofm.supabase.co/rest/v1/study_docs?select=id&limit=1" \
+            -H "apikey: sb_publishable_p9gBHPp8ErzWq5v0TBPXcw_CDxM6zVe")
+          echo "Respuesta HTTP: $code"
+          cat respuesta.txt; echo
+          test "$code" = "200"
